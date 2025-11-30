@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scale Conversion – Mr. McLean Math</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --bg-alt: #ffffff;
+      --text: #222222;
+      --accent: #1976d2;
+      --accent-soft: #e3f2fd;
+      --border: #cccccc;
+      --correct: #2e7d32;
+      --incorrect: #c62828;
+      --panel: #ffffff;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    body.high-contrast {
+      --bg: #000000;
+      --bg-alt: #111111;
+      --text: #ffffff;
+      --accent: #ffcc00;
+      --accent-soft: #333333;
+      --border: #777777;
+      --panel: #000000;
+      --shadow: 0 0 0 2px #ffcc00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 18px;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      margin: 0 0 4px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.95rem;
+      opacity: 0.85;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-alt);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 14px 16px 16px;
+      border: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 12px 0 6px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+      background: var(--panel);
+    }
+
+    .mode-toggle button {
+      border: none;
+      background: none;
+      padding: 6px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .mode-toggle button.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .setting {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .setting label {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .setting-row select {
+      padding: 4px 6px;
+      font-size: 0.9rem;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.9rem;
+    }
+
+    .toggle input {
+      transform: scale(1.1);
+    }
+
+    .difficulty-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .difficulty-row button {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 4px 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .difficulty-row button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .problem-area {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--panel);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .problem-text {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .sub-instruction {
+      font-size: 0.9rem;
+      opacity: 0.85;
+      margin-bottom: 8px;
+    }
+
+    .ratio-display {
+      font-size: 2rem;
+      margin: 8px 0 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .answer-row input[type="text"] {
+      flex: 1 1 160px;
+      padding: 8px 10px;
+      font-size: 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      padding: 7px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn.secondary {
+      background: var(--panel);
+      color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .feedback-panel {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      font-size: 0.95rem;
+      min-height: 40px;
+    }
+
+    .feedback-correct {
+      color: var(--correct);
+      font-weight: 600;
+    }
+
+    .feedback-incorrect {
+      color: var(--incorrect);
+      font-weight: 600;
+    }
+
+    .steps {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+
+    .steps-toggle {
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    .steps-toggle button {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      background: var(--panel);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .summary {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 0.9rem;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .summary-header h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 4px 12px;
+      margin-top: 6px;
+    }
+
+    .summary label {
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .summary .value {
+      font-size: 0.95rem;
+    }
+
+    .incorrect-list {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    .incorrect-item {
+      margin-bottom: 4px;
+    }
+
+    .timer-display {
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-width: 48px;
+    }
+
+    .worksheet-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 6px 0 10px;
+      font-size: 0.95rem;
+    }
+
+    .worksheet-controls select {
+      padding: 4px 6px;
+      font-size: 0.95rem;
+    }
+
+    .worksheet-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    .worksheet-actions button {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .worksheet-list {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .worksheet-item {
+      margin-bottom: 14px;
+      font-size: 1.1rem;
+    }
+
+    .worksheet-question {
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .worksheet-answer {
+      font-size: 1.05rem;
+      margin-left: 10px;
+    }
+
+    .worksheet-answer.hidden {
+      visibility: hidden;
+    }
+
+    #dev-panel {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: var(--panel);
+      font-size: 0.85rem;
+      display: none;
+      max-height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    footer {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      text-align: center;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Scale Conversion Practice</h1>
+    <p>Convert ratios (with and without units) to a scale of the form <strong>1 : k</strong>.</p>
+  </header>
+
+  <div class="layout" aria-live="polite">
+    <section class="card" aria-label="Game mode">
+      <h2>Game Mode</h2>
+
+      <div class="settings-grid" aria-label="Game settings">
+        <div class="setting">
+          <label>Mode</label>
+          <div class="mode-toggle" role="radiogroup" aria-label="Game or Worksheet mode">
+            <button id="mode-game-btn" class="active" type="button" aria-pressed="true">Game</button>
+            <button id="mode-worksheet-btn" type="button" aria-pressed="false">Worksheet</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label>Difficulty</label>
+          <div class="difficulty-row" role="radiogroup" aria-label="Difficulty">
+            <button type="button" data-diff="easy" class="diff-btn active" aria-pressed="true">🟢 Easy</button>
+            <button type="button" data-diff="medium" class="diff-btn" aria-pressed="false">🟡 Medium</button>
+            <button type="button" data-diff="hard" class="diff-btn" aria-pressed="false">🔴 Hard</button>
+            <button type="button" data-diff="random" class="diff-btn" aria-pressed="false">🎲 Random</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label>Timer</label>
+          <div class="setting-row">
+            <label class="toggle">
+              <input type="checkbox" id="timer-toggle">
+              <span>Off / On</span>
+            </label>
+            <select id="timer-select" aria-label="Timer length">
+              <option value="30">30s</option>
+              <option value="60" selected>60s</option>
+              <option value="90">90s</option>
+              <option value="120">120s</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label>Sound</label>
+          <div class="setting-row">
+            <label class="toggle">
+              <input type="checkbox" id="sound-toggle" checked>
+              <span>On</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label>Accessibility</label>
+          <div class="setting-row">
+            <label class="toggle">
+              <input type="checkbox" id="contrast-toggle">
+              <span>High contrast</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting">
+          <label>Timer status</label>
+          <div class="setting-row">
+            <span class="timer-display" id="timer-display">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="problem-area" id="problem-area">
+        <div class="problem-text">
+          Convert the following ratio to a scale of the form <strong>1 : k</strong>.
+        </div>
+        <div class="sub-instruction">
+          First convert to the same unit (if needed), then simplify so the <strong>left side becomes 1</strong>.
+          Type your answer like <strong>1:2</strong> or <strong>1:2.5</strong>.
+        </div>
+        <div class="ratio-display" id="ratio-display"></div>
+
+        <div class="answer-row">
+          <input type="text" id="answer-input" autocomplete="off" aria-label="Your scale answer (e.g., 1:2.5)" placeholder="Type your scale, e.g. 1:2 or 1:2.5">
+          <button class="btn" id="submit-btn" type="button">
+            Submit (Enter)
+          </button>
+          <button class="btn secondary" id="next-btn" type="button" disabled>
+            Next
+          </button>
+          <button class="btn secondary" id="clear-btn" type="button">
+            Clear (Esc)
+          </button>
+        </div>
+
+        <div class="feedback-panel" id="feedback-panel" aria-live="polite"></div>
+        <div class="steps-toggle">
+          <button type="button" id="show-steps-btn" disabled>Show Steps</button>
+        </div>
+        <div class="steps" id="steps-text" hidden></div>
+      </div>
+
+      <div class="summary" id="summary-panel">
+        <div class="summary-header" id="summary-header">
+          <h3>Session Summary</h3>
+          <span id="summary-toggle-indicator" aria-hidden="true">▼</span>
+        </div>
+        <div id="summary-body">
+          <div class="summary-grid">
+            <div>
+              <label>Total</label>
+              <div class="value" id="summary-total">0</div>
+            </div>
+            <div>
+              <label>Correct</label>
+              <div class="value" id="summary-correct">0</div>
+            </div>
+            <div>
+              <label>Accuracy</label>
+              <div class="value" id="summary-accuracy">0%</div>
+            </div>
+            <div>
+              <label>Score</label>
+              <div class="value" id="summary-score">0</div>
+            </div>
+            <div>
+              <label>Best streak</label>
+              <div class="value" id="summary-streak">0</div>
+            </div>
+          </div>
+          <div class="incorrect-list" id="incorrect-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Worksheet mode">
+      <h2>Worksheet Mode</h2>
+      <p style="font-size:0.9rem;margin-top:0;">
+        Generate printable sets of scale-conversion problems. Answers can be revealed one-by-one or all at once.
+      </p>
+
+      <div class="worksheet-controls">
+        <div>
+          <label for="worksheet-diff" style="font-weight:600;font-size:0.85rem;">Difficulty</label><br>
+          <select id="worksheet-diff">
+            <option value="easy">🟢 Easy</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="hard">🔴 Hard</option>
+            <option value="random">🎲 Random</option>
+          </select>
+        </div>
+        <div>
+          <label for="worksheet-count" style="font-weight:600;font-size:0.85rem;">Number of problems</label><br>
+          <select id="worksheet-count">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn" id="generate-worksheet-btn" type="button">
+            Generate Worksheet
+          </button>
+        </div>
+      </div>
+
+      <div class="worksheet-actions">
+        <button type="button" id="reveal-one-btn">Reveal next answer</button>
+        <button type="button" id="reveal-all-btn">Reveal all answers</button>
+        <button type="button" id="hide-all-btn">Hide all answers</button>
+      </div>
+
+      <div class="worksheet-list" id="worksheet-list" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div id="dev-panel" aria-label="Developer tests output"></div>
+
+  <footer>
+    Created by Mr. McLean Math
+  </footer>
+</div>
+
+<script>
+  function formatThousands(n) {
+    const parts = String(n).split(".");
+    const intPart = parts[0];
+    const sign = intPart.startsWith("-") ? "-" : "";
+    const raw = sign ? intPart.slice(1) : intPart;
+    const withSpaces = raw.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return sign + withSpaces + (parts[1] ? "." + parts[1] : "");
+  }
+
+  function formatNumberDisplay(n, decimalsAllowed) {
+    if (!decimalsAllowed) {
+      const i = Math.round(n);
+      return formatThousands(i);
+    } else {
+      const i = Math.round(n);
+      if (Math.abs(n - i) < 1e-9) {
+        return formatThousands(i);
+      } else {
+        const s = n.toFixed(1).replace(/\.0$/, "");
+        const parts = s.split(".");
+        parts[0] = formatThousands(Number(parts[0]));
+        return parts.join(".");
+      }
+    }
+  }
+
+  function parseScaleInput(str) {
+    if (!str) return null;
+    const cleaned = str.replace(/\s+/g, "");
+    const match = cleaned.match(/^(\d+(?:[.,]\d+)?):(\d+(?:[.,]\d+)?)$/);
+    if (!match) return null;
+    const leftStr = match[1].replace(",", ".");
+    const rightStr = match[2].replace(",", ".");
+    const left = parseFloat(leftStr);
+    const right = parseFloat(rightStr);
+    if (!isFinite(left) || !isFinite(right) || left <= 0 || right <= 0) return null;
+    return { left, right };
+  }
+
+  function getQueryParam(name) {
+    const url = new URL(window.location.href);
+    return url.searchParams.get(name);
+  }
+
+  const niceScales = [
+    { num: 1, den: 1 },
+    { num: 3, den: 2 },
+    { num: 2, den: 1 },
+    { num: 5, den: 2 },
+    { num: 3, den: 1 },
+    { num: 7, den: 2 },
+    { num: 4, den: 1 },
+    { num: 5, den: 1 },
+    { num: 6, den: 1 }
+  ];
+
+  const easyIntegerScales = niceScales.filter(s => s.den === 1); // 1,2,3,4,5,6
+
+  const easyUnitPairs = [
+    ["cm","cm"],
+    ["cm","m"],
+    ["m","cm"]
+  ];
+
+  const mediumUnitPairs = [
+    ["cm", "m"],
+    ["m", "cm"],
+    ["mm", "cm"],
+    ["cm", "mm"],
+    ["mm", "m"],
+    ["m", "mm"]
+  ];
+
+  const hardUnitPairs = [
+    ["cm", "m"],
+    ["m", "cm"],
+    ["mm", "m"],
+    ["m", "mm"],
+    ["cm", "mm"],
+    ["mm", "cm"]
+  ];
+
+  function cmToUnit(valueCm, unit) {
+    if (unit === "cm") return valueCm;
+    if (unit === "mm") return valueCm * 10;
+    if (unit === "m") return valueCm / 100;
+    return valueCm;
+  }
+
+  function formatValueWithUnit(val, unit) {
+    const decimalsAllowed = unit === "m";
+    return formatNumberDisplay(val, decimalsAllowed) + (unit ? " " + unit : "");
+  }
+
+  function randomChoice(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // Helper: simulate "removing zeros" (divide both by 10 while both divisible by 10)
+  function removeZerosPair(a, b) {
+    let x = a;
+    let y = b;
+    while (x % 10 === 0 && y % 10 === 0) {
+      x /= 10;
+      y /= 10;
+    }
+    return { a: x, b: y };
+  }
+
+  // EASY: cm/m units, integer scale, no decimals; after removing zeros, at least one number is 1–9
+  function generateEasyProblem() {
+    let attempts = 0;
+    while (attempts < 1000) {
+      attempts++;
+      const k = randomChoice(easyIntegerScales); // integer 1–6
+      const den = k.den;
+      const num = k.num;
+
+      const t = randomInt(1, 8);          // small t
+      const L1 = t * 100 * den;           // cm, multiple of 100
+      const L2 = L1 * num / den;          // also multiple of 100
+
+      if (L1 < 100 || L2 < 100) continue;
+      if (L1 > 2400 || L2 > 2400) continue;
+
+      // Remove zeros and check that at least one of the resulting numbers is single-digit
+      const stripped = removeZerosPair(L1, L2);
+      if (stripped.a >= 10 && stripped.b >= 10) continue;
+
+      const [unit1, unit2] = randomChoice(easyUnitPairs);
+      const shownL1 = cmToUnit(L1, unit1);
+      const shownL2 = cmToUnit(L2, unit2);
+
+      const kDecimal = num / den; // integer by construction
+      const ratioText =
+        formatValueWithUnit(shownL1, unit1) + " : " +
+        formatValueWithUnit(shownL2, unit2);
+
+      let explanation = "";
+      explanation += "1. Start with " + formatValueWithUnit(shownL1, unit1) +
+        " : " + formatValueWithUnit(shownL2, unit2) + ".\n";
+      explanation += "2. Convert both sides to the same unit (cm).\n";
+
+      function convText(value, fromUnit, cmValue) {
+        if (fromUnit === "cm") {
+          return formatNumberDisplay(value, false) + " cm stays " + formatNumberDisplay(cmValue, false) + " cm";
+        } else if (fromUnit === "m") {
+          return formatNumberDisplay(value, false) + " m = " + formatNumberDisplay(cmValue, false) + " cm";
+        }
+        return "";
+      }
+
+      explanation += "   Left side: " + convText(shownL1, unit1, L1) + "\n";
+      explanation += "   Right side: " + convText(shownL2, unit2, L2) + "\n";
+      explanation += "   Now the ratio in cm is " + formatNumberDisplay(L1, false) +
+        " : " + formatNumberDisplay(L2, false) + ".\n";
+      explanation += "3. Divide both sides by " + formatNumberDisplay(L1, false) + " to make the left side 1.\n";
+      explanation += "   Left side: " + formatNumberDisplay(L1, false) + " ÷ " +
+        formatNumberDisplay(L1, false) + " = 1\n";
+      explanation += "   Right side: " + formatNumberDisplay(L2, false) + " ÷ " +
+        formatNumberDisplay(L1, false) + " = " + kDecimal + "\n";
+      explanation += "4. So the scale is 1 : " + kDecimal + ".";
+
+      return {
+        difficulty: "easy",
+        displayRatio: ratioText,
+        leftValueCm: L1,
+        rightValueCm: L2,
+        leftUnit: unit1,
+        rightUnit: unit2,
+        kNum: num,
+        kDen: den,
+        explanation
+      };
+    }
+
+    return {
+      difficulty: "easy",
+      displayRatio: "200 cm : 400 cm",
+      leftValueCm: 200,
+      rightValueCm: 400,
+      leftUnit: "cm",
+      rightUnit: "cm",
+      kNum: 2,
+      kDen: 1,
+      explanation:
+        "1. Start with 200 cm : 400 cm.\n" +
+        "2. Divide both sides by 200 → 1 : 2.\n" +
+        "3. So the scale is 1 : 2."
+    };
+  }
+
+  function generateMediumProblem() {
+    let attempts = 0;
+    while (attempts < 1000) {
+      attempts++;
+      const k = randomChoice(niceScales);
+      const den = k.den;
+      const num = k.num;
+
+      const maxT = 30;
+      const t = randomInt(1, maxT);
+      const L1 = t * 100 * den; // cm
+      const L2 = L1 * num / den;
+
+      if (L1 < 100 || L2 < 100) continue;
+      if (L1 > 20000 || L2 > 20000) continue;
+
+      // Avoid "16 : 24" style after removing zeros
+      const stripped = removeZerosPair(L1, L2);
+      if (stripped.a >= 10 && stripped.b >= 10) continue;
+
+      const [unit1, unit2] = randomChoice(mediumUnitPairs);
+      const shownL1 = cmToUnit(L1, unit1);
+      const shownL2 = cmToUnit(L2, unit2);
+
+      const kDecimal = num / den;
+      const ratioText =
+        formatValueWithUnit(shownL1, unit1) + " : " +
+        formatValueWithUnit(shownL2, unit2);
+
+      let explanation = "";
+      explanation += "1. Start with " + formatValueWithUnit(shownL1, unit1) +
+        " : " + formatValueWithUnit(shownL2, unit2) + ".\n";
+      explanation += "2. Convert both sides to the same unit (cm).\n";
+
+      function convText(value, fromUnit, cmValue) {
+        if (fromUnit === "cm") {
+          return formatNumberDisplay(value, false) + " cm stays " + formatNumberDisplay(cmValue, false) + " cm";
+        } else if (fromUnit === "mm") {
+          return formatNumberDisplay(value, false) + " mm = " + formatNumberDisplay(cmValue, false) + " cm";
+        } else if (fromUnit === "m") {
+          return formatNumberDisplay(value, false) + " m = " + formatNumberDisplay(cmValue, false) + " cm";
+        }
+        return "";
+      }
+
+      explanation += "   Left side: " + convText(shownL1, unit1, L1) + "\n";
+      explanation += "   Right side: " + convText(shownL2, unit2, L2) + "\n";
+      explanation += "   Now the ratio in cm is " + formatNumberDisplay(L1, false) +
+        " : " + formatNumberDisplay(L2, false) + ".\n";
+      explanation += "3. Divide both sides by " + formatNumberDisplay(L1, false) + " to make the left side 1.\n";
+      explanation += "   Left side: " + formatNumberDisplay(L1, false) + " ÷ " +
+        formatNumberDisplay(L1, false) + " = 1\n";
+      explanation += "   Right side: " + formatNumberDisplay(L2, false) + " ÷ " +
+        formatNumberDisplay(L1, false) + " = " +
+        kDecimal.toFixed(1).replace(/\.0$/, "") + "\n";
+      explanation += "4. So the scale is 1 : " +
+        kDecimal.toFixed(1).replace(/\.0$/, "") + ".";
+
+      return {
+        difficulty: "medium",
+        displayRatio: ratioText,
+        leftValueCm: L1,
+        rightValueCm: L2,
+        leftUnit: unit1,
+        rightUnit: unit2,
+        kNum: num,
+        kDen: den,
+        explanation
+      };
+    }
+
+    return generateEasyProblem();
+  }
+
+  function generateHardProblem() {
+    let attempts = 0;
+    while (attempts < 1000) {
+      attempts++;
+      const k = randomChoice(niceScales);
+      const den = k.den;
+      const num = k.num;
+
+      const maxT = 40;
+      const t = randomInt(2, maxT);
+      const L1 = t * 10 * den; // cm
+      const L2 = L1 * num / den;
+
+      if (L1 < 50 || L2 < 50) continue;
+      if (L1 > 30000 || L2 > 30000) continue;
+
+      // Avoid double-digit vs double-digit after removing zeros
+      const stripped = removeZerosPair(L1, L2);
+      if (stripped.a >= 10 && stripped.b >= 10) continue;
+
+      const [unit1, unit2] = randomChoice(hardUnitPairs);
+      const shownL1 = cmToUnit(L1, unit1);
+      const shownL2 = cmToUnit(L2, unit2);
+
+      const kDecimal = num / den;
+      const ratioText =
+        formatValueWithUnit(shownL1, unit1) + " : " +
+        formatValueWithUnit(shownL2, unit2);
+
+      let explanation = "";
+      explanation += "1. Start with " + formatValueWithUnit(shownL1, unit1) +
+        " : " + formatValueWithUnit(shownL2, unit2) + ".\n";
+      explanation += "2. Convert both sides to the same unit (cm).\n";
+
+      function convText(value, fromUnit, cmValue) {
+        const vDisp = formatNumberDisplay(value, fromUnit === "m");
+        if (fromUnit === "cm") {
+          return vDisp + " cm stays " + formatNumberDisplay(cmValue, false) + " cm";
+        } else if (fromUnit === "mm") {
+          return vDisp + " mm = " + formatNumberDisplay(cmValue, false) + " cm";
+        } else if (fromUnit === "m") {
+          return vDisp + " m = " + formatNumberDisplay(cmValue, false) + " cm";
+        }
+        return "";
+      }
+
+      explanation += "   Left side: " + convText(shownL1, unit1, L1) + "\n";
+      explanation += "   Right side: " + convText(shownL2, unit2, L2) + "\n";
+      explanation += "   Now the ratio in cm is " + formatNumberDisplay(L1, false) +
+        " : " + formatNumberDisplay(L2, false) + ".\n";
+      explanation += "3. Divide both sides by " + formatNumberDisplay(L1, false) + " to make the left side 1.\n";
+      explanation += "   Left side: " + formatNumberDisplay(L1, false) + " ÷ " +
+        formatNumberDisplay(L1, false) + " = 1\n";
+      explanation += "   Right side: " + formatNumberDisplay(L2, false) + " ÷ " +
+        formatNumberDisplay(L1, false) + " = " +
+        kDecimal.toFixed(1).replace(/\.0$/, "") + "\n";
+      explanation += "4. So the scale is 1 : " +
+        kDecimal.toFixed(1).replace(/\.0$/, "") + ".";
+
+      return {
+        difficulty: "hard",
+        displayRatio: ratioText,
+        leftValueCm: L1,
+        rightValueCm: L2,
+        leftUnit: unit1,
+        rightUnit: unit2,
+        kNum: num,
+        kDen: den,
+        explanation
+      };
+    }
+
+    return generateMediumProblem();
+  }
+
+  function generateProblem(difficulty) {
+    if (difficulty === "easy") return generateEasyProblem();
+    if (difficulty === "medium") return generateMediumProblem();
+    if (difficulty === "hard") return generateHardProblem();
+    const diffs = ["easy", "medium", "hard"];
+    return generateProblem(randomChoice(diffs));
+  }
+
+  const ratioDisplayEl = document.getElementById("ratio-display");
+  const answerInputEl = document.getElementById("answer-input");
+  const submitBtn = document.getElementById("submit-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const clearBtn = document.getElementById("clear-btn");
+  const feedbackPanelEl = document.getElementById("feedback-panel");
+  const showStepsBtn = document.getElementById("show-steps-btn");
+  const stepsTextEl = document.getElementById("steps-text");
+
+  const timerToggleEl = document.getElementById("timer-toggle");
+  const timerSelectEl = document.getElementById("timer-select");
+  const timerDisplayEl = document.getElementById("timer-display");
+  const soundToggleEl = document.getElementById("sound-toggle");
+  const contrastToggleEl = document.getElementById("contrast-toggle");
+
+  const diffButtons = Array.from(document.querySelectorAll(".diff-btn"));
+  const modeGameBtn = document.getElementById("mode-game-btn");
+  const modeWorksheetBtn = document.getElementById("mode-worksheet-btn");
+
+  const summaryTotalEl = document.getElementById("summary-total");
+  const summaryCorrectEl = document.getElementById("summary-correct");
+  const summaryAccuracyEl = document.getElementById("summary-accuracy");
+  const summaryScoreEl = document.getElementById("summary-score");
+  const summaryStreakEl = document.getElementById("summary-streak");
+  const incorrectListEl = document.getElementById("incorrect-list");
+  const summaryHeaderEl = document.getElementById("summary-header");
+  const summaryBodyEl = document.getElementById("summary-body");
+  const summaryToggleIndicatorEl = document.getElementById("summary-toggle-indicator");
+
+  const worksheetDiffEl = document.getElementById("worksheet-diff");
+  const worksheetCountEl = document.getElementById("worksheet-count");
+  const generateWorksheetBtn = document.getElementById("generate-worksheet-btn");
+  const worksheetListEl = document.getElementById("worksheet-list");
+  const revealOneBtn = document.getElementById("reveal-one-btn");
+  const revealAllBtn = document.getElementById("reveal-all-btn");
+  const hideAllBtn = document.getElementById("hide-all-btn");
+
+  const devPanelEl = document.getElementById("dev-panel");
+
+  let currentDifficulty = "easy";
+  let currentProblem = null;
+  let awaitingNext = false;
+
+  let totalAttempts = 0;
+  let correctCount = 0;
+  let score = 0;
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let incorrectHistory = [];
+
+  let timerId = null;
+  let remainingSeconds = 0;
+
+  const usedProblemKeys = new Set();
+
+  let audioCtx = null;
+  function playBeep(type) {
+    if (!soundToggleEl.checked) return;
+    try {
+      if (!audioCtx) {
+        window.AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      const ctx = audioCtx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = type === "correct" ? 880 : 220;
+      gain.gain.value = 0.15;
+      osc.start();
+      setTimeout(() => osc.stop(), 150);
+    } catch (e) {}
+  }
+
+  function resetTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+    remainingSeconds = 0;
+    timerDisplayEl.textContent = "--";
+  }
+
+  function startTimer() {
+    resetTimer();
+    if (!timerToggleEl.checked) return;
+    const seconds = parseInt(timerSelectEl.value, 10) || 60;
+    remainingSeconds = seconds;
+    timerDisplayEl.textContent = seconds + "s";
+    timerId = setInterval(() => {
+      remainingSeconds--;
+      if (remainingSeconds <= 0) {
+        timerDisplayEl.textContent = "0s";
+        clearInterval(timerId);
+        timerId = null;
+        handleTimeUp();
+      } else {
+        timerDisplayEl.textContent = remainingSeconds + "s";
+      }
+    }, 1000);
+  }
+
+  function handleTimeUp() {
+    if (!currentProblem || awaitingNext) return;
+    totalAttempts++;
+    currentStreak = 0;
+    updateSummary();
+    playBeep("wrong");
+    feedbackPanelEl.innerHTML = "<span class='feedback-incorrect'>Time's up.</span> " +
+      "The correct scale is <strong>1:" +
+      formatNumberDisplay(currentProblem.kNum / currentProblem.kDen, true) +
+      "</strong>.";
+    incorrectHistory.push({
+      ratio: currentProblem.displayRatio,
+      correct: "1:" + formatNumberDisplay(currentProblem.kNum / currentProblem.kDen, true),
+      yourAnswer: "(no answer – timed out)"
+    });
+    renderIncorrectList();
+    awaitingNext = true;
+    nextBtn.disabled = false;
+    showStepsBtn.disabled = false;
+    stepsTextEl.hidden = false;
+    stepsTextEl.textContent = currentProblem.explanation;
+  }
+
+  function chooseDifficultyForGeneration() {
+    if (currentDifficulty === "random") {
+      const options = ["easy", "medium", "hard"];
+      return randomChoice(options);
+    }
+    return currentDifficulty;
+  }
+
+  function getProblemKey(problem) {
+    return [problem.difficulty, problem.displayRatio].join("|");
+  }
+
+  function loadNewProblem() {
+    resetTimer();
+    feedbackPanelEl.textContent = "";
+    showStepsBtn.disabled = true;
+    stepsTextEl.hidden = true;
+    stepsTextEl.textContent = "";
+    awaitingNext = false;
+    nextBtn.disabled = true;
+    answerInputEl.value = "";
+    answerInputEl.focus();
+
+    let attempts = 0;
+    let problem;
+    while (attempts < 100) {
+      attempts++;
+      const diff = chooseDifficultyForGeneration();
+      problem = generateProblem(diff);
+      const key = getProblemKey(problem);
+      if (!usedProblemKeys.has(key) || usedProblemKeys.size > 200) {
+        usedProblemKeys.add(key);
+        break;
+      }
+    }
+    currentProblem = problem;
+    ratioDisplayEl.textContent = problem.displayRatio;
+    startTimer();
+  }
+
+  function isCorrectAnswer(userScale) {
+    if (!currentProblem) return false;
+    const targetK = currentProblem.kNum / currentProblem.kDen;
+    if (Math.abs(userScale.left - 1) > 1e-3) return false;
+    const ratio = userScale.right / userScale.left;
+    return Math.abs(ratio - targetK) < 1e-3;
+  }
+
+  function updateSummary() {
+    summaryTotalEl.textContent = totalAttempts;
+    summaryCorrectEl.textContent = correctCount;
+    const accuracy = totalAttempts === 0 ? 0 : Math.round((correctCount / totalAttempts) * 100);
+    summaryAccuracyEl.textContent = accuracy + "%";
+    summaryScoreEl.textContent = score;
+    summaryStreakEl.textContent = bestStreak;
+  }
+
+  function renderIncorrectList() {
+    incorrectListEl.innerHTML = "";
+    if (incorrectHistory.length === 0) {
+      incorrectListEl.textContent = "No incorrect questions yet. Great job!";
+      return;
+    }
+    incorrectHistory.forEach((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "incorrect-item";
+      div.textContent =
+        (idx + 1) + ". " +
+        item.ratio + " | Your answer: " + item.yourAnswer +
+        " | Correct: " + item.correct;
+      incorrectListEl.appendChild(div);
+    });
+  }
+
+  function handleSubmit() {
+    if (!currentProblem || awaitingNext) return;
+    const raw = answerInputEl.value.trim();
+    const parsed = parseScaleInput(raw);
+    if (!parsed) {
+      feedbackPanelEl.innerHTML =
+        "<span class='feedback-incorrect'>Please type your answer as 1:2 or 1:2.5 (no negatives).</span>";
+      playBeep("wrong");
+      return;
+    }
+
+    resetTimer();
+    totalAttempts++;
+    const correct = isCorrectAnswer(parsed);
+    if (correct) {
+      correctCount++;
+      currentStreak++;
+      if (currentStreak > bestStreak) bestStreak = currentStreak;
+      score += 10;
+      if (currentStreak > 0 && currentStreak % 5 === 0) score += 5;
+      updateSummary();
+      playBeep("correct");
+      const kDecimal = currentProblem.kNum / currentProblem.kDen;
+      feedbackPanelEl.innerHTML =
+        "<span class='feedback-correct'>Correct!</span> The scale is <strong>1:" +
+        formatNumberDisplay(kDecimal, true) + "</strong>. Press Enter or Next for a new question.";
+      showStepsBtn.disabled = false;
+      awaitingNext = true;
+      nextBtn.disabled = false;
+    } else {
+      currentStreak = 0;
+      updateSummary();
+      playBeep("wrong");
+      const kDecimal = currentProblem.kNum / currentProblem.kDen;
+      feedbackPanelEl.innerHTML =
+        "<span class='feedback-incorrect'>Not quite.</span> Remember: the left side must be 1. " +
+        "The correct scale is <strong>1:" +
+        formatNumberDisplay(kDecimal, true) +
+        "</strong>.";
+      incorrectHistory.push({
+        ratio: currentProblem.displayRatio,
+        correct: "1:" + formatNumberDisplay(kDecimal, true),
+        yourAnswer: raw || "(blank)"
+      });
+      renderIncorrectList();
+      showStepsBtn.disabled = false;
+      stepsTextEl.hidden = false;
+      stepsTextEl.textContent = currentProblem.explanation;
+      awaitingNext = true;
+      nextBtn.disabled = false;
+    }
+  }
+
+  function handleNext() {
+    loadNewProblem();
+  }
+
+  function handleClear() {
+    answerInputEl.value = "";
+    answerInputEl.focus();
+  }
+
+  let worksheetProblems = [];
+  let worksheetRevealIndex = 0;
+
+  function renderWorksheet() {
+    worksheetListEl.innerHTML = "";
+    worksheetProblems.forEach((p, idx) => {
+      const item = document.createElement("div");
+      item.className = "worksheet-item";
+
+      const q = document.createElement("div");
+      q.className = "worksheet-question";
+      q.textContent = (idx + 1) + ") " + p.displayRatio;
+
+      const a = document.createElement("div");
+      a.className = "worksheet-answer";
+      a.dataset.index = idx;
+      if (idx >= worksheetRevealIndex) {
+        a.classList.add("hidden");
+      }
+      const kDecimal = p.kNum / p.kDen;
+      a.textContent = "Answer: 1:" + formatNumberDisplay(kDecimal, true);
+
+      item.appendChild(q);
+      item.appendChild(a);
+      worksheetListEl.appendChild(item);
+    });
+  }
+
+  function generateWorksheet() {
+    worksheetProblems = [];
+    worksheetRevealIndex = 0;
+    const count = parseInt(worksheetCountEl.value, 10) || 10;
+    const diff = worksheetDiffEl.value;
+
+    const tempUsed = new Set();
+    for (let i = 0; i < count; i++) {
+      let attempts = 0;
+      let p;
+      while (attempts < 100) {
+        attempts++;
+        const chosenDiff = diff === "random" ? randomChoice(["easy", "medium", "hard"]) : diff;
+        p = generateProblem(chosenDiff);
+        const key = getProblemKey(p);
+        if (!tempUsed.has(key)) {
+          tempUsed.add(key);
+          break;
+        }
+      }
+      worksheetProblems.push(p);
+    }
+    renderWorksheet();
+  }
+
+  function revealNextWorksheetAnswer() {
+    if (worksheetRevealIndex >= worksheetProblems.length) return;
+    worksheetRevealIndex++;
+    const answers = worksheetListEl.querySelectorAll(".worksheet-answer");
+    answers.forEach((el, idx) => {
+      if (idx < worksheetRevealIndex) {
+        el.classList.remove("hidden");
+      }
+    });
+  }
+
+  function revealAllWorksheetAnswers() {
+    worksheetRevealIndex = worksheetProblems.length;
+    const answers = worksheetListEl.querySelectorAll(".worksheet-answer");
+    answers.forEach(el => el.classList.remove("hidden"));
+  }
+
+  function hideAllWorksheetAnswers() {
+    worksheetRevealIndex = 0;
+    const answers = worksheetListEl.querySelectorAll(".worksheet-answer");
+    answers.forEach(el => el.classList.add("hidden"));
+  }
+
+  function setMode(mode) {
+    if (mode === "game") {
+      modeGameBtn.classList.add("active");
+      modeGameBtn.setAttribute("aria-pressed", "true");
+      modeWorksheetBtn.classList.remove("active");
+      modeWorksheetBtn.setAttribute("aria-pressed", "false");
+      document.getElementById("problem-area").style.opacity = "1";
+      document.getElementById("problem-area").style.pointerEvents = "auto";
+    } else {
+      modeWorksheetBtn.classList.add("active");
+      modeWorksheetBtn.setAttribute("aria-pressed", "true");
+      modeGameBtn.classList.remove("active");
+      modeGameBtn.setAttribute("aria-pressed", "false");
+      document.getElementById("problem-area").style.opacity = "0.9";
+      document.getElementById("problem-area").style.pointerEvents = "auto";
+    }
+  }
+
+  contrastToggleEl.addEventListener("change", () => {
+    if (contrastToggleEl.checked) {
+      document.body.classList.add("high-contrast");
+    } else {
+      document.body.classList.remove("high-contrast");
+    }
+  });
+
+  let summaryExpanded = true;
+  summaryHeaderEl.addEventListener("click", () => {
+    summaryExpanded = !summaryExpanded;
+    summaryBodyEl.style.display = summaryExpanded ? "block" : "none";
+    summaryToggleIndicatorEl.textContent = summaryExpanded ? "▼" : "▲";
+  });
+
+  submitBtn.addEventListener("click", handleSubmit);
+  nextBtn.addEventListener("click", () => {
+    if (awaitingNext) {
+      handleNext();
+    } else {
+      handleSubmit();
+    }
+  });
+  clearBtn.addEventListener("click", handleClear);
+
+  showStepsBtn.addEventListener("click", () => {
+    if (!currentProblem) return;
+    stepsTextEl.hidden = !stepsTextEl.hidden;
+    if (!stepsTextEl.hidden) {
+      stepsTextEl.textContent = currentProblem.explanation;
+    }
+  });
+
+  diffButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      diffButtons.forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-pressed", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      currentDifficulty = btn.dataset.diff;
+      loadNewProblem();
+    });
+  });
+
+  modeGameBtn.addEventListener("click", () => setMode("game"));
+  modeWorksheetBtn.addEventListener("click", () => setMode("worksheet"));
+
+  generateWorksheetBtn.addEventListener("click", generateWorksheet);
+  revealOneBtn.addEventListener("click", revealNextWorksheetAnswer);
+  revealAllBtn.addEventListener("click", revealAllWorksheetAnswers);
+  hideAllBtn.addEventListener("click", hideAllWorksheetAnswers);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (awaitingNext) {
+        handleNext();
+      } else {
+        handleSubmit();
+      }
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      handleClear();
+    }
+  });
+
+  timerToggleEl.addEventListener("change", () => {
+    if (timerToggleEl.checked) {
+      startTimer();
+    } else {
+      resetTimer();
+    }
+  });
+
+  timerSelectEl.addEventListener("change", () => {
+    if (timerToggleEl.checked) {
+      startTimer();
+    }
+  });
+
+  // Dev tests: check no easy decimals & no "double-digit vs double-digit" after zero removal
+  function runDevTests() {
+    const results = [];
+    function log(msg) { results.push(msg); }
+
+    log("Developer Tests – Scale Conversion Game");
+    log("======================================");
+
+    for (let i = 0; i < 10; i++) {
+      const p = generateProblem("easy");
+      const k = p.kNum / p.kDen;
+      const stripped = removeZerosPair(p.leftValueCm, p.rightValueCm);
+      const okSingleDigit = stripped.a < 10 || stripped.b < 10;
+      const okIntegerK = Math.abs(k - Math.round(k)) < 1e-9;
+      log("[Easy " + (i+1) + "] " + p.displayRatio +
+          " | k=" + k + " (integer:" + okIntegerK + ", single-digit pair:" + okSingleDigit + ")");
+    }
+
+    devPanelEl.textContent = results.join("\n");
+    devPanelEl.style.display = "block";
+  }
+
+  function init() {
+    timerToggleEl.checked = false;
+    timerDisplayEl.textContent = "--";
+    contrastToggleEl.checked = false;
+    loadNewProblem();
+    updateSummary();
+    renderIncorrectList();
+
+    const dev = getQueryParam("dev");
+    if (dev === "1") runDevTests();
+  }
+
+  init();
+</script>
+</body>
+</html>
